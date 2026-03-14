@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ScannerPro - O Fim do CamScanner</title>
+    
+    <!-- Design & Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" />
+    
+    <!-- Dependencies -->
+    <!-- jsPDF para gerar o PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Tesseract para OCR (Extrair texto de imagens) -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+
+    <!-- App Styles -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+    <!-- Header Elegante -->
+    <header class="app-header glassmorphism">
+        <div class="logo">
+            <span class="material-symbols-rounded">document_scanner</span>
+            <h1>ScannerPro</h1>
+        </div>
+        <button id="btn-export" class="btn-primary tooltip-container" disabled>
+            <span class="material-symbols-rounded">picture_as_pdf</span>
+            Gerar PDF
+            <span class="tooltip">Exportar documento</span>
+        </button>
+    </header>
+
+    <!-- Área Principal de Visualização -->
+    <main class="workspace">
+        <!-- Elemento de Vídeo para Captura -->
+        <div class="camera-container hidden" id="camera-container">
+            <video id="video" autoplay playsinline></video>
+            <button id="btn-capture" class="capture-btn">
+                <div class="inner-circle"></div>
+            </button>
+            <button id="btn-close-camera" class="close-camera-btn">
+                <span class="material-symbols-rounded">close</span>
+            </button>
+        </div>
+
+        <!-- Área onde o Documento processado aparecerá -->
+        <div class="canvas-container" id="canvas-container">
+            <div class="empty-state" id="empty-state">
+                <div class="glow-circle"></div>
+                <span class="material-symbols-rounded huge-icon">add_photo_alternate</span>
+                <h2>Nenhum documento!</h2>
+                <p>Tire uma foto ou faça upload para escanear.</p>
+                <div class="action-buttons-empty">
+                    <button class="btn-secondary" id="btn-open-camera">
+                        <span class="material-symbols-rounded">camera_alt</span>
+                        Câmera
+                    </button>
+                    <button class="btn-secondary" id="btn-trigger-upload">
+                        <span class="material-symbols-rounded">upload_file</span>
+                        Upload
+                    </button>
+                    <input type="file" id="file-upload" accept="image/*" hidden>
+                </div>
+            </div>
+            
+            <canvas id="document-canvas" class="hidden"></canvas>
+            
+            <!-- Barra de Filtros (Aparece ao carregar imagem) -->
+            <div class="filter-bar hidden" id="filter-bar">
+                <button class="filter-btn active" data-mode="original">
+                    <div class="color-preview original"></div> Original
+                </button>
+                <button class="filter-btn" data-mode="magic">
+                    <div class="color-preview magic"></div> Mágico
+                </button>
+                <button class="filter-btn" data-mode="grayscale">
+                    <div class="color-preview grayscale"></div> Grayscale
+                </button>
+                <button class="filter-btn" data-mode="bw">
+                    <div class="color-preview bw"></div> Docs (P&B)
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Ferramentas Flutuantes (Bottom Bar) -->
+    <nav class="bottom-nav glassmorphism">
+        <button class="nav-item" id="nav-retake" disabled>
+            <span class="material-symbols-rounded">replay</span>
+            Refazer
+        </button>
+        
+        <button class="nav-item extract-btn highlight" id="btn-extract-text" disabled>
+            <span class="material-symbols-rounded">text_snippet</span>
+            Extrair Texto <span class="badge">OCR</span>
+            <div class="scanning-beam hidden"></div>
+        </button>
+
+        <button class="nav-item" id="nav-add-page" disabled>
+            <span class="material-symbols-rounded">add_circle</span>
+            Nova Página (Em breve)
+        </button>
+    </nav>
+
+    <!-- Modal para Exibir Texto Extraído (OCR) -->
+    <div class="modal-overlay hidden" id="ocr-modal">
+        <div class="modal glassmorphism">
+            <div class="modal-header">
+                <h3>Texto Extraído</h3>
+                <button id="btn-close-modal" class="icon-btn">
+                    <span class="material-symbols-rounded">close</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <textarea id="ocr-result-text" readonly placeholder="O texto extraído aparecerá aqui..."></textarea>
+                <div class="loader-container hidden" id="ocr-loader">
+                    <div class="spinner"></div>
+                    <p>Lendo texto na imagem. Por favor, aguarde...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" id="btn-copy-text" disabled>
+                    <span class="material-symbols-rounded">content_copy</span>
+                    Copiar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
