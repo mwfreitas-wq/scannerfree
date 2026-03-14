@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ScannerPro - O Fim do CamScanner</title>
+    <title>ScannerFree - O Fim do CamScanner</title>
     
     <!-- Design & Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +16,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <!-- Tesseract para OCR (Extrair texto de imagens) -->
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <!-- Cropper.js para recorte da imagem -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 
     <!-- App Styles -->
     <link rel="stylesheet" href="style.css">
@@ -27,7 +30,7 @@
     <header class="app-header glassmorphism">
         <div class="logo">
             <span class="material-symbols-rounded">document_scanner</span>
-            <h1>ScannerPro</h1>
+            <h1>ScannerFree</h1>
         </div>
         <button id="btn-export" class="btn-primary tooltip-container" disabled>
             <span class="material-symbols-rounded">picture_as_pdf</span>
@@ -40,7 +43,25 @@
     <main class="workspace">
         <!-- Elemento de Vídeo para Captura -->
         <div class="camera-container hidden" id="camera-container">
+            <!-- Botão de Auto-Detecção -->
+            <div class="camera-toolbar">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="auto-detect-toggle">
+                    <span class="slider"></span>
+                </label>
+                <span style="color:white; font-size: 0.8rem; text-shadow: 1px 1px 2px black;">Detecção Automática</span>
+            </div>
+            
             <video id="video" autoplay playsinline></video>
+            
+            <!-- Guias Visuais -->
+            <div class="camera-guides hidden" id="camera-guides">
+                <div class="guide-corner top-left"></div>
+                <div class="guide-corner top-right"></div>
+                <div class="guide-corner bottom-left"></div>
+                <div class="guide-corner bottom-right"></div>
+            </div>
+
             <button id="btn-capture" class="capture-btn">
                 <div class="inner-circle"></div>
             </button>
@@ -69,31 +90,46 @@
                 </div>
             </div>
             
+            <div class="image-wrapper hidden" id="image-wrapper">
+                <img id="document-image" src="" alt="Document">
+            </div>
             <canvas id="document-canvas" class="hidden"></canvas>
             
-            <!-- Barra de Filtros (Aparece ao carregar imagem) -->
+            <!-- Barra de Filtros e Ferramentas -->
             <div class="filter-bar hidden" id="filter-bar">
-                <button class="filter-btn active" data-mode="original">
-                    <div class="color-preview original"></div> Original
+                <button class="filter-btn active" data-mode="original" title="Original">
+                    <div class="color-preview original"></div> Orig.
                 </button>
-                <button class="filter-btn" data-mode="magic">
-                    <div class="color-preview magic"></div> Mágico
+                <button class="filter-btn" data-mode="magic" title="Mágico">
+                    <div class="color-preview magic"></div> Mág.
                 </button>
-                <button class="filter-btn" data-mode="grayscale">
-                    <div class="color-preview grayscale"></div> Grayscale
+                <button class="filter-btn" data-mode="grayscale" title="Grayscale">
+                    <div class="color-preview grayscale"></div> Cinza
                 </button>
-                <button class="filter-btn" data-mode="bw">
-                    <div class="color-preview bw"></div> Docs (P&B)
+                <button class="filter-btn" data-mode="bw" title="Preto e Branco">
+                    <div class="color-preview bw"></div> B&W
+                </button>
+                <div style="width: 1px; height: 30px; background: rgba(255,255,255,0.2); margin: 0 4px;"></div>
+                <button class="filter-btn" id="btn-crop" title="Cortar Documento">
+                    <span class="material-symbols-rounded" style="color:var(--accent)">crop</span> Cortar
+                </button>
+                <button class="filter-btn hidden" id="btn-crop-confirm" title="Confirmar Corte">
+                    <span class="material-symbols-rounded" style="color:#00b894">check_circle</span> Pronto
                 </button>
             </div>
+        </div>
+
+        <!-- Thumbnails de Múltiplas Páginas -->
+        <div class="pages-container hidden" id="pages-container">
+            <div class="pages-track" id="pages-track"></div>
         </div>
     </main>
 
     <!-- Ferramentas Flutuantes (Bottom Bar) -->
     <nav class="bottom-nav glassmorphism">
-        <button class="nav-item" id="nav-retake" disabled>
-            <span class="material-symbols-rounded">replay</span>
-            Refazer
+        <button class="nav-item" id="nav-cancel" disabled>
+            <span class="material-symbols-rounded">delete</span>
+            Descartar
         </button>
         
         <button class="nav-item extract-btn highlight" id="btn-extract-text" disabled>
@@ -104,7 +140,7 @@
 
         <button class="nav-item" id="nav-add-page" disabled>
             <span class="material-symbols-rounded">add_circle</span>
-            Nova Página (Em breve)
+            Add à Lista
         </button>
     </nav>
 
